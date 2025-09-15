@@ -1,0 +1,64 @@
+# 顔認証アルバム Web アプリ (Flask最小構�E)
+
+Python 3.11+ / Flask / face_recognition / SQLite を用ぁE��最小構�Eの顔認証アルバムです、E`python app.py` で起動し、http://127.0.0.1:5000 にアクセスします、E
+## セチE��アチE�E
+
+1) 依存関係�Eインスト�Eル
+
+```
+python -m venv .venv
+. .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+2) 起勁E
+```
+python app.py
+```
+
+初回起動時に SQLite DB (`app.db`) と `static/uploads/` チE��レクトリが�E動作�Eされます、E
+## 使ぁE��
+
+- 画面右上「画像アチE�Eロード」かめEJPEG/PNG を褁E��選択してアチE�Eロードします（サイズ上限 5MB�E�枚�E�、E- 顔を検�Eし、既知人物に最も近いエンコーチE��ング�E�閾値チE��ォルチE0.6�E�にマッチした場合�Eそ�E人物に紐づきます、E- マッチしなぁE��合�E `unknown-<連番>` の新規人物として登録されます、E- トップ�E人物カード�E「名前変更」フォームで `unknown-*` を任意�E名前に変更できます、E  - 一度名前を付けると、その人物に紐づぁE��顔エンコーチE��ングが「既知」となり、以後�EアチE�Eロードで自動�E類されます、E- カード�E「アルバムを見る」から、人物ごとの写真一覧を確認できます、E
+### unknown の扱ぁE
+- マッチしなかった画像�E、最小構�Eでは「画像ごと」に `unknown-<連番>` として新しい人物を作�Eします（�E動クラスタリングは行いません�E�、E- 同一人物の画像が褁E��ある場合でも、最初�E褁E��の `unknown-*` ができる可能性があります。該当すめE`unknown-*` を名前変更すると以後�Eそ�E人物として刁E��されます、E
+### 閾値の調整方法（既宁E 0.6�E�E
+- 環墁E��数 `FACE_MATCH_THRESHOLD` を変更して起動してください�E�数値を小さくすると厳寁E��、大きくすると緩くなります）、E
+侁E めE��緩める場吁E```
+FACE_MATCH_THRESHOLD=0.62 python app.py
+```
+Windows PowerShell:
+```
+$env:FACE_MATCH_THRESHOLD=0.62; python app.py
+```
+
+### 画像サイズ制陁E
+- `MAX_CONTENT_LENGTH` でアチE�Eロードサイズ上限を設定してぁE��す（デフォルチE5MB�E�、E- 忁E��に応じて環墁E��数で変更可能です、E
+### 代表サムチE
+- 吁E��物に最初に紐づぁE��写真をサムネイルとして表示します、E
+## チE�EタモチE��概要E
+- persons(id, name, thumbnail_path, created_at)
+- encodings(id, person_id, encoding_json, created_at)
+- photos(id, person_id, file_path, created_at)
+
+エンコーチE��ングは 128 次允E�EクトルめEJSON 配�Eとして保存してぁE��す、E
+## トラブルシュート！Eace_recognition / dlib�E�E
+`face_recognition` は冁E��で `dlib` を使用します。環墁E��よっては dlib のビルドが難しい場合があります、E
+- 可能であれば Python のバ�Eジョンに合った事前ビルド済みホイールを利用してください、E- Windows の場合、Visual Studio Build Tools と CMake が忁E��になることがあります、E- 代替として Anaconda/Miniconda で `conda install -c conda-forge dlib` を�Eに導�Eし、その征E`pip install face_recognition` を実行するとスムーズな場合があります、E- 実行時に CUDA/GPU は不要です（本アプリは HOG モチE��を使用�E�、E
+## 構�E
+
+```
+.
+├── app.py                 # Flaskアプリ・ルーチE��ング・アチE�EローチE照吁E├── models.py              # SQLAlchemyモチE��/DBユーチE��リチE��
+├── requirements.txt
+├── README.md
+├── static/
+━E  └── uploads/           # 画像保存�E�E�起動時に自動作�E�E�E└── templates/
+    ├── layout.html        # 共通レイアウト！Eootstrap・フラチE��ュ表示�E�E    ├── index.html         # アルバム一覧�E�アチE�EローチEリネ�EムUI�E�E    └── album.html         # 個別アルバム
+```
+
+## セキュリチE��/プライバシ�E�最小！E
+- 画像�Eローカル `static/uploads/` のみ保存、E- 顔�EクトルはDBに保存しますが、外部送信は行いません、E- CSRF は最小構�Eのため未導�E�E�導�Eする場合�E Flask-WTF を検討）、E
+## ライセンス
+
+こ�Eリポジトリ冁E�Eコード�Eサンプル用途を想定してぁE��す、E
